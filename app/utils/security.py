@@ -74,16 +74,18 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(reusabl
     
     user_id = payload["sub"]
     
-    # Avoid circular import by importing database at function scope
-    from backend.app.database import users_col
     try:
-        user = users_col.find_one({"_id": ObjectId(user_id)})
+        obj_id = ObjectId(user_id)
     except Exception:
          raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid user ID format in token.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+        
+    # Avoid circular import by importing database at function scope
+    from backend.app.database import users_col
+    user = users_col.find_one({"_id": obj_id})
         
     if not user:
         raise HTTPException(
