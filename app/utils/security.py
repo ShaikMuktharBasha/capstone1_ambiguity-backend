@@ -54,9 +54,11 @@ def decode_access_token(token: str) -> Optional[dict]:
         if exp:
             now_ts = datetime.datetime.now(datetime.timezone.utc).timestamp()
             if exp < now_ts:
+                print(f"JWT Token expired: exp={exp}, now={now_ts}")
                 return None
         return decoded_payload
-    except jwt.PyJWTError:
+    except jwt.PyJWTError as e:
+        print(f"JWT decode failed: {e}")
         return None
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(reusable_oauth2)) -> dict:
